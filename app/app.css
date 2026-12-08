@@ -23,7 +23,7 @@ img { display: block; max-width: 100%; }
 svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
 :focus-visible { outline: 3px solid #a87320; outline-offset: 4px; }
-.visually-hidden, .skip-link:not(:focus) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.visually-hidden, .skip-link:not(:focus) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .skip-link:focus { position: fixed; z-index: 3; top: 8px; left: 8px; padding: 12px; background: white; }
 .frame { width: 100%; max-width: 1256px; margin: 0 auto; padding-left: var(--gutter); padding-right: var(--gutter); }
 
@@ -46,9 +46,9 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
   position: relative; isolation: isolate; min-height: 360px; display: flex; align-items: center;
   background: #102c33; color: #fffdf7; border-radius: 26px; overflow: hidden; margin-top: 24px;
 }
-.hero-photo { position: absolute; inset: 0 0 0 auto; width: 75%; height: 100%; object-fit: cover; object-position: 50% 49%; z-index: -2; }
+.hero-photo { position: absolute; top: 0; right: 0; bottom: 0; inset: 0 0 0 auto; width: 75%; height: 100%; object-fit: cover; object-position: 50% 49%; z-index: -2; }
 .hero::before {
-  content: ''; position: absolute; inset: 0; z-index: -1;
+  content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: -1;
   background: linear-gradient(90deg, #102c33 14%, rgba(16, 44, 51, .985) 28%, rgba(16, 44, 51, .88) 43%, rgba(16, 44, 51, .26) 70%, rgba(12, 32, 32, .06));
 }
 .hero-copy { max-width: 740px; padding: 40px 24px; padding: 40px clamp(24px, 5vw, 68px); }
@@ -121,8 +121,8 @@ h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; line-heig
 .install-help { margin-top: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
 .install-help p { line-height: 1.55; color: var(--muted); }
 .install-help h2 { font-size: 1.5rem; }
-.connection-notice:not([hidden]) ~ .hero .hero-photo,
-.connection-notice:not([hidden]) ~ .categories img { display: none; }
+.connection-notice:not([hidden]) ~ .hero .hero-photo.is-missing,
+.connection-notice:not([hidden]) ~ .categories img.is-missing { display: none; }
 
 @media (max-width: 760px) {
   .app-header-inner { min-height: 65px; gap: 10px; justify-content: space-between; }
@@ -132,7 +132,7 @@ h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; line-heig
   .hero-photo { width: 100%; object-position: 66% center; }
   .hero::before { background: linear-gradient(90deg, rgba(10, 33, 41, .97), rgba(10, 33, 41, .87) 46%, rgba(10, 33, 41, .21)); }
   .hero p { max-width: 225px; font-size: .8125rem; margin-bottom: 15px; }
-  .search-section { margin-block: 14px 21px; }
+  .search-section { margin-top: 14px; margin-bottom: 21px; margin-block: 14px 21px; }
   .category-card { border-radius: 11px; }
   .category-card img { aspect-ratio: 1.45; }
   .category-card > span { padding: 8px; font-size: .72rem; }
@@ -155,9 +155,9 @@ h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; line-heig
 @media (max-width: 470px) {
   .hero h1 { font-size: 2.24rem; font-size: clamp(2.24rem, 11vw, 3.15rem); }
   .search-form { gap: 8px; padding-left: 10px; }
-  .search-form button { padding-inline: 10px; }
+  .search-form button { padding-left: 10px; padding-right: 10px; padding-inline: 10px; }
   .contact-panel { flex-wrap: wrap; }
-  .contact-panel a { margin-left: 58px; padding-block: 0 4px; }
+  .contact-panel a { margin-left: 58px; padding-top: 0; padding-bottom: 4px; padding-block: 0 4px; }
 }
 @media (max-width: 350px) {
   .category-card svg { display: none; }

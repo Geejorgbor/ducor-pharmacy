@@ -15,7 +15,7 @@
   <script src="/app/app.js" defer></script>
 </head>
 <body>
-  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
+  <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" class="symbols">
     <symbol id="icon-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></symbol>
     <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
     <symbol id="icon-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.4 10h11.8l2-7H5.7"/><circle cx="9" cy="19" r="1"/><circle cx="18" cy="19" r="1"/></symbol>
@@ -40,7 +40,7 @@
         <a href="/account.html">Account</a>
       </nav>
       <button class="install-button" type="button" id="install" aria-controls="install-help" aria-expanded="false" hidden>
-        <svg aria-hidden="true"><use href="#icon-download"></use></svg> Install app
+        <svg aria-hidden="true"><use href="#icon-download" xlink:href="#icon-download"></use></svg> Install app
       </button>
     </div>
   </header>
@@ -53,19 +53,19 @@
     </section>
     <p class="connection-notice" id="connection-notice" role="status" hidden>You’re offline. Reconnect to search, shop, or track an order.</p>
     <section class="hero" aria-labelledby="app-title">
-      <img class="hero-photo" src="/app/images/hero.jpg" alt="" fetchpriority="high">
+      <picture><source srcset="/app/images/hero.webp" type="image/webp"><img class="hero-photo" src="/app/images/hero.jpg" alt="" width="840" height="636" fetchpriority="high"></picture>
       <div class="hero-copy">
-        <a class="location" href="/contact.html"><svg aria-hidden="true"><use href="#icon-pin"></use></svg> Sinkor, Monrovia</a>
+        <a class="location" href="/contact.html"><svg aria-hidden="true"><use href="#icon-pin" xlink:href="#icon-pin"></use></svg> Sinkor, Monrovia</a>
         <h1 id="app-title">Your pharmacy,<br>closer to you.</h1>
         <p>Find medicines and vitamins from Ducor International Pharmacy.</p>
-        <a class="hero-button" href="#categories">Browse medicines <svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+        <a class="hero-button" href="#categories">Browse medicines <svg aria-hidden="true"><use href="#icon-arrow" xlink:href="#icon-arrow"></use></svg></a>
       </div>
     </section>
 
     <section class="search-section" aria-label="Product search">
       <form class="search-form" role="search" id="product-search" action="/otc.html" hidden>
         <label for="medicine-search" class="visually-hidden">Search medicines by name</label>
-        <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+        <svg aria-hidden="true"><use href="#icon-search" xlink:href="#icon-search"></use></svg>
         <input type="search" name="q" id="medicine-search" maxlength="80" placeholder="Search medicines by name" autocomplete="off" enterkeyhint="search" spellcheck="false">
         <button type="submit">Search</button>
       </form>
@@ -79,27 +79,27 @@
       <h2 id="category-title">Shop by category</h2>
       <div class="category-grid">
         <a class="category-card prescription" href="/prescription.html">
-          <img src="/app/images/prescription.jpg" alt="" loading="lazy" decoding="async" width="480" height="260">
-          <span><strong>Prescription</strong><svg aria-hidden="true"><use href="#icon-arrow"></use></svg></span>
+          <picture><source srcset="/app/images/prescription.webp" type="image/webp"><img src="/app/images/prescription.jpg" alt="" loading="lazy" decoding="async" width="480" height="260"></picture>
+          <span><strong>Prescription</strong><svg aria-hidden="true"><use href="#icon-arrow" xlink:href="#icon-arrow"></use></svg></span>
         </a>
         <a class="category-card otc" href="/otc.html">
-          <img src="/app/images/otc.jpg" alt="" loading="lazy" decoding="async" width="480" height="260">
-          <span><strong>Over the Counter</strong><svg aria-hidden="true"><use href="#icon-arrow"></use></svg></span>
+          <picture><source srcset="/app/images/otc.webp" type="image/webp"><img src="/app/images/otc.jpg" alt="" loading="lazy" decoding="async" width="480" height="260"></picture>
+          <span><strong>Over the Counter</strong><svg aria-hidden="true"><use href="#icon-arrow" xlink:href="#icon-arrow"></use></svg></span>
         </a>
         <a class="category-card vitamins" href="/vitamins.html">
-          <img src="/app/images/vitamins.jpg" alt="" loading="lazy" decoding="async" width="480" height="260">
-          <span><strong>Vitamins</strong><svg aria-hidden="true"><use href="#icon-arrow"></use></svg></span>
+          <picture><source srcset="/app/images/vitamins.webp" type="image/webp"><img src="/app/images/vitamins.jpg" alt="" loading="lazy" decoding="async" width="480" height="260"></picture>
+          <span><strong>Vitamins</strong><svg aria-hidden="true"><use href="#icon-arrow" xlink:href="#icon-arrow"></use></svg></span>
         </a>
       </div>
     </section>
 
     <section class="contact-panel" aria-labelledby="visit-title">
-      <span class="contact-icon"><svg aria-hidden="true"><use href="#icon-pin"></use></svg></span>
+      <span class="contact-icon"><svg aria-hidden="true"><use href="#icon-pin" xlink:href="#icon-pin"></use></svg></span>
       <div>
         <h2 id="visit-title">Visit Ducor in Sinkor</h2>
         <p>10th &amp; 11th Streets, near Ecobank<br>Tubman Boulevard, Monrovia</p>
       </div>
-      <a href="/contact.html">Contact &amp; directions <svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+      <a href="/contact.html">Contact &amp; directions <svg aria-hidden="true"><use href="#icon-arrow" xlink:href="#icon-arrow"></use></svg></a>
     </section>
   </main>
 
@@ -110,11 +110,11 @@
   </footer>
 
   <nav class="tab-bar" aria-label="App navigation">
-    <a href="/app/" aria-current="page"><svg aria-hidden="true"><use href="#icon-home"></use></svg> Home</a>
-    <a href="/otc.html#search-input" data-search-link><svg aria-hidden="true"><use href="#icon-search"></use></svg> Search</a>
-    <a href="/checkout.html"><svg aria-hidden="true"><use href="#icon-cart"></use></svg> Cart</a>
-    <a href="/track-order.html"><svg aria-hidden="true"><use href="#icon-box"></use></svg> Orders</a>
-    <a href="/account.html"><svg aria-hidden="true"><use href="#icon-user"></use></svg> Account</a>
+    <a href="/app/" aria-current="page"><svg aria-hidden="true"><use href="#icon-home" xlink:href="#icon-home"></use></svg> Home</a>
+    <a href="/otc.html#search-input" data-search-link><svg aria-hidden="true"><use href="#icon-search" xlink:href="#icon-search"></use></svg> Search</a>
+    <a href="/checkout.html"><svg aria-hidden="true"><use href="#icon-cart" xlink:href="#icon-cart"></use></svg> Cart</a>
+    <a href="/track-order.html"><svg aria-hidden="true"><use href="#icon-box" xlink:href="#icon-box"></use></svg> Orders</a>
+    <a href="/account.html"><svg aria-hidden="true"><use href="#icon-user" xlink:href="#icon-user"></use></svg> Account</a>
   </nav>
 
 </body>
