@@ -1,26 +1,19 @@
 const CACHE_PREFIX = 'ducor-app-shell-';
-const CACHE_NAME = CACHE_PREFIX + 'v1';
+const CACHE_NAME = CACHE_PREFIX + 'v2';
 const HOME = '/app/';
-const SHELL = [
-  HOME,
+const SHELL_ASSETS = new Set([
   '/app/app.css',
   '/app/app.js',
-  '/app/manifest.webmanifest',
-  '/app/icons/ducor-192.png',
-  '/app/icons/ducor-512.png',
-  '/assets/hero-photo-real.jpg',
-  '/assets/product-prescription.jpg',
-  '/assets/product-otc.jpg',
-  '/assets/product-vitamins.jpg',
-  '/assets/inter-latin-400-normal-C38fXH4l.woff2',
-  '/assets/inter-latin-600-normal-LgqL8muc.woff2',
-  '/assets/playfair-display-latin-400-normal-CFtfchNt.woff2',
-];
+  '/app/icons/ducor-64.png',
+]);
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(
-    SHELL.map((path) => new Request(path, { cache: 'reload' })),
-  )));
+  const shell = [HOME, ...SHELL_ASSETS].map((path) => new Request(path, {
+    credentials: 'omit',
+    redirect: 'error',
+    cache: 'reload',
+  }));
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(shell)));
 });
 
 self.addEventListener('activate', (event) => {
@@ -33,27 +26,27 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+async function shellResponse(request, path) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(path);
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = cached && controller ? setTimeout(() => controller.abort(), 5000) : null;
+  try {
+    const response = await fetch(request, controller ? { signal: controller.signal } : undefined);
+    if (response.status < 500 || !cached) return response;
+  } catch {
+    // Any fallback comes from the fixed public shell installed above.
+  } finally {
+    if (timer !== null) clearTimeout(timer);
+  }
+  return cached || Response.error();
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin || url.search) return;
-
   const isHome = request.mode === 'navigate' && [HOME, '/app/index.html'].includes(url.pathname);
-  if (!isHome && !SHELL.includes(url.pathname)) return;
-
-  event.respondWith((async () => {
-    if (isHome) {
-      try {
-        const response = await fetch(request);
-        if (response.status < 500) return response;
-      } catch {
-        // Fall back to the installed shell when the connection is unavailable.
-      }
-      const cache = await caches.open(CACHE_NAME);
-      return (await cache.match(HOME)) || Response.error();
-    }
-
-    const cache = await caches.open(CACHE_NAME);
-    return (await cache.match(url.pathname)) || fetch(request);
-  })());
+  if (!isHome && (request.mode === 'navigate' || !SHELL_ASSETS.has(url.pathname))) return;
+  event.respondWith(shellResponse(request, isHome ? HOME : url.pathname));
 });

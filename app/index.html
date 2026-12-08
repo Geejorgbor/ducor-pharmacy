@@ -8,9 +8,10 @@
   <title>Ducor International Pharmacy | App</title>
   <link rel="manifest" href="/app/manifest.webmanifest">
   <link rel="icon" href="/app/icons/ducor-192.png">
-  <link rel="apple-touch-icon" href="/app/icons/ducor-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/app/icons/ducor-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Ducor Pharmacy">
   <link rel="stylesheet" href="/app/app.css">
-  <script src="/assets/shop.js?v=20261127-search-dropdown" defer></script>
   <script src="/app/app.js" defer></script>
 </head>
 <body>
@@ -29,25 +30,30 @@
   <header class="app-header">
     <div class="frame app-header-inner">
       <a class="brand" href="/app/" aria-label="Ducor Pharmacy app home">
-        <img src="/app/icons/ducor-192.png" alt="" width="48" height="48">
+        <img src="/app/icons/ducor-64.png" alt="" width="48" height="48">
         <span><strong>DUCOR</strong><span>International Pharmacy</span></span>
       </a>
       <nav class="desktop-nav" aria-label="Customer navigation">
-        <a href="#medicine-search" data-search-link>Search</a>
+        <a href="/otc.html#search-input" data-search-link>Search</a>
         <a href="/checkout.html">Cart</a>
         <a href="/track-order.html">Track order</a>
         <a href="/account.html">Account</a>
       </nav>
-      <button class="install-button" type="button" id="install" hidden>
+      <button class="install-button" type="button" id="install" aria-controls="install-help" aria-expanded="false" hidden>
         <svg aria-hidden="true"><use href="#icon-download"></use></svg> Install app
       </button>
     </div>
   </header>
 
   <main class="frame" id="content">
+    <section class="install-help" id="install-help" aria-labelledby="install-title" hidden>
+      <h2 id="install-title" tabindex="-1">Add Ducor to your phone</h2>
+      <p id="install-steps"></p>
+      <button type="button" class="install-done" id="install-done">Done</button>
+    </section>
     <p class="connection-notice" id="connection-notice" role="status" hidden>You’re offline. Reconnect to search, shop, or track an order.</p>
     <section class="hero" aria-labelledby="app-title">
-      <img class="hero-photo" src="/assets/hero-photo-real.jpg" alt="" fetchpriority="high">
+      <img class="hero-photo" src="/app/images/hero.jpg" alt="" fetchpriority="high">
       <div class="hero-copy">
         <a class="location" href="/contact.html"><svg aria-hidden="true"><use href="#icon-pin"></use></svg> Sinkor, Monrovia</a>
         <h1 id="app-title">Your pharmacy,<br>closer to you.</h1>
@@ -57,10 +63,10 @@
     </section>
 
     <section class="search-section" aria-label="Product search">
-      <form class="search-form" role="search" id="product-search" action="/otc.html">
+      <form class="search-form" role="search" id="product-search" action="/otc.html" hidden>
         <label for="medicine-search" class="visually-hidden">Search medicines by name</label>
         <svg aria-hidden="true"><use href="#icon-search"></use></svg>
-        <input type="search" name="q" id="medicine-search" placeholder="Search medicines by name" autocomplete="off" enterkeyhint="search" spellcheck="false">
+        <input type="search" name="q" id="medicine-search" maxlength="80" placeholder="Search medicines by name" autocomplete="off" enterkeyhint="search" spellcheck="false">
         <button type="submit">Search</button>
       </form>
       <div class="search-panel" id="search-panel" hidden>
@@ -73,23 +79,18 @@
       <h2 id="category-title">Shop by category</h2>
       <div class="category-grid">
         <a class="category-card prescription" href="/prescription.html">
-          <img src="/assets/product-prescription.jpg" alt="" width="480" height="260">
+          <img src="/app/images/prescription.jpg" alt="" loading="lazy" decoding="async" width="480" height="260">
           <span><strong>Prescription</strong><svg aria-hidden="true"><use href="#icon-arrow"></use></svg></span>
         </a>
         <a class="category-card otc" href="/otc.html">
-          <img src="/assets/product-otc.jpg" alt="" width="480" height="260">
+          <img src="/app/images/otc.jpg" alt="" loading="lazy" decoding="async" width="480" height="260">
           <span><strong>Over the Counter</strong><svg aria-hidden="true"><use href="#icon-arrow"></use></svg></span>
         </a>
         <a class="category-card vitamins" href="/vitamins.html">
-          <img src="/assets/product-vitamins.jpg" alt="" width="480" height="260">
+          <img src="/app/images/vitamins.jpg" alt="" loading="lazy" decoding="async" width="480" height="260">
           <span><strong>Vitamins</strong><svg aria-hidden="true"><use href="#icon-arrow"></use></svg></span>
         </a>
       </div>
-    </section>
-
-    <section class="product-section" id="featured" aria-labelledby="featured-title" hidden>
-      <h2 id="featured-title">Browse products</h2>
-      <div class="featured-grid" id="featured-products"></div>
     </section>
 
     <section class="contact-panel" aria-labelledby="visit-title">
@@ -110,20 +111,11 @@
 
   <nav class="tab-bar" aria-label="App navigation">
     <a href="/app/" aria-current="page"><svg aria-hidden="true"><use href="#icon-home"></use></svg> Home</a>
-    <a href="#medicine-search" data-search-link><svg aria-hidden="true"><use href="#icon-search"></use></svg> Search</a>
+    <a href="/otc.html#search-input" data-search-link><svg aria-hidden="true"><use href="#icon-search"></use></svg> Search</a>
     <a href="/checkout.html"><svg aria-hidden="true"><use href="#icon-cart"></use></svg> Cart</a>
     <a href="/track-order.html"><svg aria-hidden="true"><use href="#icon-box"></use></svg> Orders</a>
     <a href="/account.html"><svg aria-hidden="true"><use href="#icon-user"></use></svg> Account</a>
   </nav>
 
-  <dialog class="install-dialog" id="install-help" aria-labelledby="install-title">
-    <form method="dialog">
-      <button type="submit" class="close-dialog" aria-label="Close"><svg aria-hidden="true"><use href="#icon-close"></use></svg></button>
-      <img src="/app/icons/ducor-192.png" alt="" width="56" height="56">
-      <h2 id="install-title">Add Ducor to your phone</h2>
-      <p id="install-steps"></p>
-      <button type="submit" class="dialog-done">Done</button>
-    </form>
-  </dialog>
 </body>
 </html>
