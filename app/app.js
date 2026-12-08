@@ -15,8 +15,11 @@
 
   const normalize = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
+  const hasOfflineCopy = () => 'serviceWorker' in navigator && !!navigator.serviceWorker.controller;
+
   function loadCatalog() {
-    if (catalog || catalogLoading || !navigator.onLine) return;
+    // Offline, the service worker may still have the catalog saved from an earlier visit.
+    if (catalog || catalogLoading || (!navigator.onLine && !hasOfflineCopy())) return;
     catalogLoading = true;
     const script = document.createElement('script');
     script.src = '/assets/shop.js?v=20261127-search-dropdown';
@@ -48,7 +51,7 @@
       searchStatus.textContent = '';
       return;
     }
-    if (!navigator.onLine) {
+    if (!catalog && !navigator.onLine && !catalogLoading) {
       searchStatus.textContent = 'Reconnect to search the Ducor catalog.';
       return;
     }
@@ -91,7 +94,7 @@
 
   function updateConnectivity() {
     offlineNotice.hidden = navigator.onLine;
-    if (navigator.onLine && normalize(searchInput.value)) loadCatalog();
+    if (normalize(searchInput.value)) loadCatalog();
     renderSearch();
   }
 
@@ -116,6 +119,32 @@
       searchInput.focus();
     });
   }
+  // Pages outside /app/ are not stored for offline use. When the phone is offline,
+  // keep the person in the app and point at the offline notice instead of a browser error page.
+  document.addEventListener('click', (event) => {
+    if (navigator.onLine || event.defaultPrevented || event.button !== 0
+      || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    let link = event.target;
+    while (link && link.nodeName !== 'A') link = link.parentNode;
+    if (!link || !link.href || link.hasAttribute('data-search-link')) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin || url.pathname.indexOf('/app/') === 0) return;
+    event.preventDefault();
+    offlineNotice.hidden = false;
+    if (offlineNotice.scrollIntoView) offlineNotice.scrollIntoView({ block: 'center' });
+  });
+
+  // Offline, photos that are saved keep showing; only photos that could not load are hidden.
+  const photos = document.querySelectorAll('.hero-photo, .categories img');
+  const markPhoto = (img) => {
+    img.classList.toggle('is-missing', img.complete && !img.naturalWidth);
+  };
+  for (const img of photos) {
+    markPhoto(img);
+    img.addEventListener('error', () => img.classList.add('is-missing'));
+    img.addEventListener('load', () => img.classList.remove('is-missing'));
+  }
+
   window.addEventListener('online', updateConnectivity);
   window.addEventListener('offline', updateConnectivity);
   window.addEventListener('pageshow', updateConnectivity);
@@ -130,9 +159,19 @@
   function showInstallHelp() {
     const isiOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
       || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    installSteps.textContent = isiOS
-      ? 'In Safari, tap Share, then Add to Home Screen. If you see Open as Web App, leave it on, then tap Add.'
-      : 'Open the browser menu and choose Install app or Add to Home screen if available. You can also keep using Ducor in your browser.';
+    const ua = navigator.userAgent;
+    // Apps like Facebook, Instagram and Messenger open links in their own browser, which cannot install apps.
+    const inAppBrowser = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Line\/|MicroMessenger|; wv\)/.test(ua);
+    const iOSOtherBrowser = isiOS && /CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
+    installSteps.textContent = inAppBrowser
+      ? (isiOS
+        ? 'Open this page in Safari first: tap the menu (••• or the compass), choose Open in Safari, then tap Share and Add to Home Screen.'
+        : 'Open this page in Chrome first: tap the menu (⋮ or •••), choose Open in Chrome or Open in browser, then choose Install app or Add to Home screen.')
+      : iOSOtherBrowser
+        ? 'Tap Share, then Add to Home Screen. If you do not see it, open this page in Safari and add it from there.'
+        : isiOS
+          ? 'In Safari, tap Share, then Add to Home Screen. If you see Open as Web App, leave it on, then tap Add.'
+          : 'Open the browser menu and choose Install app or Add to Home screen if available. You can also keep using Ducor in your browser.';
     installHelp.hidden = false;
     installButton.setAttribute('aria-expanded', 'true');
     installTitle.focus();
@@ -158,7 +197,7 @@
       installPrompt = null;
       try {
         Promise.resolve(prompt.prompt()).catch(showInstallHelp);
-      } catch {
+      } catch (error) {
         showInstallHelp();
       }
       return;
@@ -171,8 +210,27 @@
   });
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch((error) => {
-      console.warn('Ducor offline app shell could not register:', error);
-    });
+    const keepPhotosOffline = (registration) => {
+      const worker = registration && registration.active;
+      if (!worker) return;
+      const send = (urls) => { if (urls.length) worker.postMessage({ type: 'cache-images', urls }); };
+      const shown = [];
+      for (const img of photos) {
+        if (img.complete && img.naturalWidth) shown.push(img.currentSrc || img.src);
+        else img.addEventListener('load', () => send([img.currentSrc || img.src]), { once: true });
+      }
+      send(shown);
+    };
+    const register = () => {
+      navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' })
+        .then(() => navigator.serviceWorker.ready)
+        .then(keepPhotosOffline)
+        .catch((error) => {
+          console.warn('Ducor offline app shell could not register:', error);
+        });
+    };
+    // Register after the page has loaded so the first visit on a slow connection is not slowed down.
+    if (document.readyState === 'complete') register();
+    else window.addEventListener('load', register);
   }
 })();
