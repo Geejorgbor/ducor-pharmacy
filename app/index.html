@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f6f0">
+  <meta name="description" content="Find medicines, manage your cart, and track your Ducor International Pharmacy orders in Monrovia, Liberia.">
+  <title>Ducor International Pharmacy | App</title>
+  <link rel="manifest" href="/app/manifest.webmanifest">
+  <link rel="icon" href="/app/icons/ducor-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/app/icons/ducor-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Ducor Pharmacy">
+  <link rel="stylesheet" href="/app/app.css">
+  <script src="/app/app.js" defer></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
+    <symbol id="icon-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="icon-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.4 10h11.8l2-7H5.7"/><circle cx="9" cy="19" r="1"/><circle cx="18" cy="19" r="1"/></symbol>
+    <symbol id="icon-box" viewBox="0 0 24 24"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5zM3.5 7.5 12 12l8.5-4.5M12 12v9M7.5 5.4l8.7 4.6"/></symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></symbol>
+    <symbol id="icon-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="app-header">
+    <div class="frame app-header-inner">
+      <a class="brand" href="/app/" aria-label="Ducor Pharmacy app home">
+        <img src="/app/icons/ducor-64.png" alt="" width="48" height="48">
+        <span><strong>DUCOR</strong><span>International Pharmacy</span></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Customer navigation">
+        <a href="/otc.html#search-input" data-search-link>Search</a>
+        <a href="/checkout.html">Cart</a>
+        <a href="/track-order.html">Track order</a>
+        <a href="/account.html">Account</a>
+      </nav>
+      <button class="install-button" type="button" id="install" aria-controls="install-help" aria-expanded="false" hidden>
+        <svg aria-hidden="true"><use href="#icon-download"></use></svg> Install app
+      </button>
+    </div>
+  </header>
+
+  <main class="frame" id="content">
+    <section class="install-help" id="install-help" aria-labelledby="install-title" hidden>
+      <h2 id="install-title" tabindex="-1">Add Ducor to your phone</h2>
+      <p id="install-steps"></p>
+      <button type="button" class="install-done" id="install-done">Done</button>
+    </section>
+    <p class="connection-notice" id="connection-notice" role="status" hidden>You’re offline. Reconnect to search, shop, or track an order.</p>
+    <section class="hero" aria-labelledby="app-title">
+      <img class="hero-photo" src="/app/images/hero.jpg" alt="" fetchpriority="high">
+      <div class="hero-copy">
+        <a class="location" href="/contact.html"><svg aria-hidden="true"><use href="#icon-pin"></use></svg> Sinkor, Monrovia</a>
+        <h1 id="app-title">Your pharmacy,<br>closer to you.</h1>
+        <p>Find medicines and vitamins from Ducor International Pharmacy.</p>
+        <a class="hero-button" href="#categories">Browse medicines <svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+      </div>
+    </section>
+
+    <section class="search-section" aria-label="Product search">
+      <form class="search-form" role="search" id="product-search" action="/otc.html" hidden>
+        <label for="medicine-search" class="visually-hidden">Search medicines by name</label>
+        <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+        <input type="search" name="q" id="medicine-search" maxlength="80" placeholder="Search medicines by name" autocomplete="off" enterkeyhint="search" spellcheck="false">
+        <button type="submit">Search</button>
+      </form>
+      <div class="search-panel" id="search-panel" hidden>
+        <p class="search-status" id="search-status" role="status"></p>
+        <ul id="search-results" class="search-results"></ul>
+      </div>
+    </section>
+
+    <section class="categories" id="categories" aria-labelledby="category-title">
+      <h2 id="category-title">Shop by category</h2>
+      <div class="category-grid">
+        <a class="category-card prescription" href="/prescription.html">
+          <img src="/app/images/prescription.jpg" alt="" loading="lazy" decoding="async" width="480" height="260">
+          <span><strong>Prescription</strong><svg aria-hidden="true"><use href="#icon-arrow"></use></svg></span>
+        </a>
+        <a class="category-card otc" href="/otc.html">
+          <img src="/app/images/otc.jpg" alt="" loading="lazy" decoding="async" width="480" height="260">
+          <span><strong>Over the Counter</strong><svg aria-hidden="true"><use href="#icon-arrow"></use></svg></span>
+        </a>
+        <a class="category-card vitamins" href="/vitamins.html">
+          <img src="/app/images/vitamins.jpg" alt="" loading="lazy" decoding="async" width="480" height="260">
+          <span><strong>Vitamins</strong><svg aria-hidden="true"><use href="#icon-arrow"></use></svg></span>
+        </a>
+      </div>
+    </section>
+
+    <section class="contact-panel" aria-labelledby="visit-title">
+      <span class="contact-icon"><svg aria-hidden="true"><use href="#icon-pin"></use></svg></span>
+      <div>
+        <h2 id="visit-title">Visit Ducor in Sinkor</h2>
+        <p>10th &amp; 11th Streets, near Ecobank<br>Tubman Boulevard, Monrovia</p>
+      </div>
+      <a href="/contact.html">Contact &amp; directions <svg aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+    </section>
+  </main>
+
+  <footer class="frame app-footer">
+    <a href="/">Full website</a>
+    <a href="/privacy.html">Privacy</a>
+    <a href="/contact.html">Help</a>
+  </footer>
+
+  <nav class="tab-bar" aria-label="App navigation">
+    <a href="/app/" aria-current="page"><svg aria-hidden="true"><use href="#icon-home"></use></svg> Home</a>
+    <a href="/otc.html#search-input" data-search-link><svg aria-hidden="true"><use href="#icon-search"></use></svg> Search</a>
+    <a href="/checkout.html"><svg aria-hidden="true"><use href="#icon-cart"></use></svg> Cart</a>
+    <a href="/track-order.html"><svg aria-hidden="true"><use href="#icon-box"></use></svg> Orders</a>
+    <a href="/account.html"><svg aria-hidden="true"><use href="#icon-user"></use></svg> Account</a>
+  </nav>
+
+</body>
+</html>
