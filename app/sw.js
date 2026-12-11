@@ -19,6 +19,17 @@ function isCacheable(response) {
   return !!response && response.ok && response.type === 'basic' && !response.redirected;
 }
 
+function readCache(name, key) {
+  return caches.open(name).then(function (cache) {
+    return cache.match(key).then(function (cached) {
+      return { cache: cache, cached: cached };
+    });
+  }).catch(function () {
+    // Blocked or unavailable storage is equivalent to a cache miss online.
+    return { cache: null, cached: null };
+  });
+}
+
 function trimCache(name, limit) {
   return caches.open(name).then(function (cache) {
     return cache.keys().then(function (keys) {
@@ -41,6 +52,8 @@ self.addEventListener('install', function (event) {
         return cache.put(request, response);
       });
     }));
+  }).catch(function () {
+    // Install the network fallback even if the browser cannot save the shell.
   }).then(function () { return self.skipWaiting(); }));
 });
 
@@ -49,7 +62,7 @@ self.addEventListener('activate', function (event) {
     return Promise.all(keys.filter(function (key) {
       return key.indexOf('ducor-app-') === 0 && KEEP.indexOf(key) === -1;
     }).map(function (key) { return caches.delete(key); }));
-  }).then(function () { return self.clients.claim(); }));
+  }).catch(function () {}).then(function () { return self.clients.claim(); }));
 });
 
 function fetchWithTimeout(request, ms) {
@@ -70,48 +83,29 @@ function fetchWithTimeout(request, ms) {
   });
 }
 
-// App home: network first (so updates arrive), cached copy when slow or offline.
-function homeResponse(request) {
-  return caches.open(SHELL_CACHE).then(function (cache) {
-    return cache.match(HOME).then(function (cached) {
-      var network = cached ? fetchWithTimeout(request, NETWORK_TIMEOUT) : fetch(request);
-      return network.then(function (response) {
-        if (isCacheable(response)) {
-          cache.put(HOME, response.clone());
-          return response;
-        }
-        if (response.status >= 500 && cached) return cached;
-        return response;
-      }).catch(function () {
-        return cached || cache.match(OFFLINE).then(function (page) { return page || Response.error(); });
-      });
-    });
+function offlinePage() {
+  return readCache(SHELL_CACHE, OFFLINE).then(function (entry) {
+    return entry.cached || Response.error();
   });
 }
 
 // Other /app/ pages: network, then the friendly offline page.
 function pageResponse(request) {
-  return fetch(request).catch(function () {
-    return caches.match(OFFLINE, { cacheName: SHELL_CACHE }).then(function (page) {
-      return page || Response.error();
-    });
-  });
+  return fetch(request).catch(offlinePage);
 }
 
-// CSS / JS / header icon: network first with a short timeout, keep the cache fresh.
-function shellAssetResponse(request, path) {
-  return caches.open(SHELL_CACHE).then(function (cache) {
-    return cache.match(path).then(function (cached) {
-      var network = cached ? fetchWithTimeout(request, NETWORK_TIMEOUT) : fetch(request);
-      return network.then(function (response) {
-        if (isCacheable(response)) {
-          cache.put(path, response.clone());
-          return response;
-        }
-        return response.status >= 500 && cached ? cached : response;
-      }).catch(function () {
-        return cached || Response.error();
-      });
+// Home, CSS, JS and the header icon use the network, with a cached fallback.
+function shellResponse(event, path) {
+  var request = event.request;
+  return readCache(SHELL_CACHE, path).then(function (entry) {
+    var network = entry.cached ? fetchWithTimeout(request, NETWORK_TIMEOUT) : fetch(request);
+    return network.then(function (response) {
+      if (entry.cache && isCacheable(response)) {
+        event.waitUntil(entry.cache.put(path, response.clone()).catch(function () {}));
+      }
+      return response.status >= 500 && entry.cached ? entry.cached : response;
+    }, function () {
+      return entry.cached || (path === HOME ? offlinePage() : Response.error());
     });
   });
 }
@@ -119,31 +113,32 @@ function shellAssetResponse(request, path) {
 // Images and the catalog: serve the cached copy at once, refresh it in the background.
 function staleWhileRevalidate(event, cacheName, limit, onlyLatestOfPath) {
   var request = event.request;
-  return caches.open(cacheName).then(function (cache) {
-    return cache.match(request).then(function (cached) {
-      var refresh = fetch(request).then(function (response) {
-        if (!isCacheable(response)) return response;
-        var copy = response.clone();
-        var stored = Promise.resolve();
-        if (onlyLatestOfPath) {
-          var path = new URL(request.url).pathname;
-          stored = cache.keys().then(function (keys) {
-            return Promise.all(keys.filter(function (key) {
-              return new URL(key.url).pathname === path && key.url !== request.url;
-            }).map(function (key) { return cache.delete(key); }));
-          });
-        }
-        stored = stored.then(function () { return cache.put(request, copy); })
-          .then(function () { return trimCache(cacheName, limit); });
-        event.waitUntil(stored.catch(function () {}));
-        return response;
-      });
-      if (cached) {
-        event.waitUntil(refresh.catch(function () {}));
-        return cached;
+  return readCache(cacheName, request).then(function (entry) {
+    var cache = entry.cache;
+    var cached = entry.cached;
+    if (!cache) return fetch(request);
+    var refresh = fetch(request).then(function (response) {
+      if (!isCacheable(response)) return response;
+      var copy = response.clone();
+      var stored = Promise.resolve();
+      if (onlyLatestOfPath) {
+        var path = new URL(request.url).pathname;
+        stored = cache.keys().then(function (keys) {
+          return Promise.all(keys.filter(function (key) {
+            return new URL(key.url).pathname === path && key.url !== request.url;
+          }).map(function (key) { return cache.delete(key); }));
+        });
       }
-      return refresh;
+      stored = stored.then(function () { return cache.put(request, copy); })
+        .then(function () { return trimCache(cacheName, limit); });
+      event.waitUntil(stored.catch(function () {}));
+      return response;
     });
+    if (cached) {
+      event.waitUntil(refresh.catch(function () {}));
+      return cached;
+    }
+    return refresh;
   });
 }
 
@@ -156,14 +151,14 @@ self.addEventListener('fetch', function (event) {
 
   if (request.mode === 'navigate') {
     if (path === HOME || path === '/app/index.html') {
-      if (!url.search) event.respondWith(homeResponse(request));
+      if (!url.search) event.respondWith(shellResponse(event, HOME));
       return;
     }
     if (path.indexOf('/app/') === 0) event.respondWith(pageResponse(request));
     return;
   }
   if (url.search === '' && SHELL_ASSETS.indexOf(path) !== -1) {
-    event.respondWith(shellAssetResponse(request, path));
+    event.respondWith(shellResponse(event, path));
     return;
   }
   if (url.search === '' && path.indexOf('/app/images/') === 0) {
@@ -198,5 +193,5 @@ self.addEventListener('message', function (event) {
         });
       }).catch(function () {});
     }));
-  }).then(function () { return trimCache(IMAGE_CACHE, IMAGE_LIMIT); }));
+  }).then(function () { return trimCache(IMAGE_CACHE, IMAGE_LIMIT); }).catch(function () {}));
 });
